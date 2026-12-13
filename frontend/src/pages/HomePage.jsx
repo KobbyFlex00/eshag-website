@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import TestimonialsSection from '../components/TestimonialsSection';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://eshag-website.onrender.com/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
 
 // Helper to unpack both DRF paginated objects and direct raw arrays
 const unpackResponse = (res) => {
@@ -29,7 +29,7 @@ const resolveImageUrl = (img) => {
     const cleanPath = img.startsWith('/') ? img.slice(1) : img;
     return `https://res.cloudinary.com/dce9e8zz5/image/upload/v1/${cleanPath}`;
   }
-  return `https://eshag-website.onrender.com${img.startsWith('/') ? '' : '/'}${img}`;
+  return `https://eshag-api.vercel.app${img.startsWith('/') ? '' : '/'}${img}`;
 };
 
 export default function HomePage() {

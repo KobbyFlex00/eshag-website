@@ -20,7 +20,7 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         'ALLOWED_HOSTS',
-        'eshag-website.onrender.com,eshag.construction,www.eshag.construction,localhost,127.0.0.1'
+        '.vercel.app,eshag.construction,www.eshag.construction,localhost,127.0.0.1'
     ).split(',')
     if host.strip()
 ]
@@ -86,14 +86,21 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Database configuration (PostgreSQL on Render, fallback to local SQLite)
+# Database configuration (Supabase Postgres via its transaction pooler, fallback to local SQLite)
 DATABASES = {
     'default': dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
+        conn_max_age=int(os.getenv('DB_CONN_MAX_AGE', '0')),
         conn_health_checks=True,
     )
 }
+if DATABASES['default']['ENGINE'] == 'django.db.backends.postgresql':
+    # Supabase's pooler (transaction mode) supports neither server-side cursors
+    # nor prepared statements.
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
+    DATABASES['default'].setdefault('OPTIONS', {})
+    DATABASES['default']['OPTIONS'].setdefault('sslmode', 'require')
+    DATABASES['default']['OPTIONS']['prepare_threshold'] = None
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -163,18 +170,18 @@ CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         'CORS_ALLOWED_ORIGINS',
-        'https://eshag.construction,https://www.eshag.construction,http://localhost:5173,http://localhost:3000'
+        'https://eshag.construction,https://www.eshag.construction,https://eshag-website.vercel.app,http://localhost:5173,http://localhost:3000'
     ).split(',')
     if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
 
-# CSRF Trusted Origins for Render & Custom Domains
+# CSRF Trusted Origins for the Vercel API & Custom Domains
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         'CSRF_TRUSTED_ORIGINS',
-        'https://eshag-website.onrender.com,https://eshag.construction,https://www.eshag.construction,http://localhost:5173'
+        'https://eshag-api.vercel.app,https://eshag.construction,https://www.eshag.construction,https://eshag-website.vercel.app,http://localhost:5173'
     ).split(',')
     if origin.strip()
 ]
@@ -188,7 +195,7 @@ if not DEBUG:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Production Logging Configuration to surface all tracebacks in Render stdout
+# Production Logging Configuration to surface all tracebacks in Vercel runtime logs
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
