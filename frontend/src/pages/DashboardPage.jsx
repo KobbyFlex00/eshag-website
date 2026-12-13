@@ -7,6 +7,9 @@ import {
   Activity, ArrowUpRight, Images, PlusCircle
 } from 'lucide-react';
 
+// Django admin lives on the backend's own domain.
+const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || 'https://eshag-api.vercel.app/admin/';
+
 export default function DashboardPage() {
   const { user, logout } = useAuth();
   const [metrics, setMetrics] = useState(null);
@@ -133,7 +136,7 @@ export default function DashboardPage() {
           </button>
 
           <a
-            href="/admin/"
+            href={ADMIN_URL}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shadow-md"
@@ -168,7 +171,7 @@ export default function DashboardPage() {
           </div>
           <div className="flex items-center gap-3 w-full md:w-auto">
             <a
-              href="/admin/projects/projectimage/add/"
+              href={`${ADMIN_URL}projects/projectimage/add/`}
               target="_blank"
               rel="noreferrer"
               className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 bg-white text-amber-800 hover:bg-amber-50 text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm"
@@ -176,7 +179,7 @@ export default function DashboardPage() {
               <PlusCircle className="w-4 h-4" /> Add Carousel Image
             </a>
             <a
-              href="/admin/projects/projectimage/"
+              href={`${ADMIN_URL}projects/projectimage/`}
               target="_blank"
               rel="noreferrer"
               className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 bg-slate-900/60 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition border border-white/20"
@@ -193,7 +196,7 @@ export default function DashboardPage() {
           {cardConfig.map((item, idx) => (
             <a
               key={idx}
-              href={`/admin/${item.adminPath}`}
+              href={`${ADMIN_URL}${item.adminPath}`}
               target="_blank"
               rel="noreferrer"
               className="group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-amber-500 dark:hover:border-amber-400 hover:shadow-md transition flex flex-col justify-between"
