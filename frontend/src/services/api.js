@@ -93,7 +93,8 @@ export const careersService = {
 
 export const assistantService = {
   calculateEstimate: (data) => api.post('/assistant/estimator/calculate/', data),
-  chat: (data) => api.post('/assistant/chat/', data),
+  // The AI may try several models before answering, so allow longer than the default timeout.
+  chat: (data) => api.post('/assistant/chat/', data, { timeout: 60000 }),
 };
 
 export default api;

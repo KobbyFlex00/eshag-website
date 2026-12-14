@@ -1,6 +1,7 @@
 import os
 import re
 import logging
+import time
 import json
 import urllib.request
 import urllib.error
@@ -71,6 +72,10 @@ ESTIMATOR_RATES_TEXT = (
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 MAX_HISTORY_TURNS = 12
+# Tried in order: a busy (503), rate-limited (429) or unavailable model falls through to the next.
+DEFAULT_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-flash-latest']
+PER_MODEL_TIMEOUT_SECONDS = 20
+TOTAL_BUDGET_SECONDS = 45
 
 logger = logging.getLogger(__name__)
 
@@ -128,10 +133,11 @@ def query_construction_ai(user_message, conversation_history=None):
     """
     Answers a visitor's message with Google Gemini, grounded on the company's own data.
     conversation_history: list of {"role": "user"|"assistant", "text": str}, oldest first.
-    Falls back to an FAQ lookup when no API key is configured or the API call fails.
+    Falls back to an FAQ lookup when no API key is configured or every model fails.
     """
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
-    model = os.environ.get('GEMINI_MODEL', '').strip() or 'gemini-flash-latest'
+    # GEMINI_MODEL may hold one model or a comma-separated list, tried in order.
+    models = [m.strip() for m in os.environ.get('GEMINI_MODEL', '').split(',') if m.strip()] or DEFAULT_MODELS
     company = CompanySettings.objects.first()
     phone = company.primary_phone if company else "059 953 5884"
     email = company.email if company and company.email else "info@eshag.construction"
@@ -163,24 +169,33 @@ def query_construction_ai(user_message, conversation_history=None):
         "generationConfig": {"temperature": 0.3, "maxOutputTokens": 1024},
     }
 
-    try:
-        req = urllib.request.Request(
-            GEMINI_URL.format(model=model),
-            data=json.dumps(payload).encode('utf-8'),
-            headers={'Content-Type': 'application/json', 'x-goog-api-key': api_key},
-            method='POST',
-        )
-        with urllib.request.urlopen(req, timeout=25) as response:
-            res_data = json.loads(response.read().decode('utf-8'))
-        candidates = res_data.get('candidates', [])
-        if candidates:
-            parts = candidates[0].get('content', {}).get('parts', [])
-            text = "".join(p.get('text', '') for p in parts if not p.get('thought')).strip()
-            if text:
-                return text.replace('**', '')
-        logger.warning("Gemini returned no text: %s", str(res_data)[:500])
-    except urllib.error.HTTPError as exc:
-        logger.error("Gemini API error %s: %s", exc.code, exc.read().decode('utf-8', 'replace')[:500])
-    except Exception:
-        logger.exception("Gemini API call failed")
+    body = json.dumps(payload).encode('utf-8')
+    started = time.monotonic()
+    for model in models:
+        remaining = TOTAL_BUDGET_SECONDS - (time.monotonic() - started)
+        if remaining < 5:
+            break
+        try:
+            req = urllib.request.Request(
+                GEMINI_URL.format(model=model),
+                data=body,
+                headers={'Content-Type': 'application/json', 'x-goog-api-key': api_key},
+                method='POST',
+            )
+            with urllib.request.urlopen(req, timeout=min(PER_MODEL_TIMEOUT_SECONDS, remaining)) as response:
+                res_data = json.loads(response.read().decode('utf-8'))
+            candidates = res_data.get('candidates', [])
+            if candidates:
+                parts = candidates[0].get('content', {}).get('parts', [])
+                text = "".join(p.get('text', '') for p in parts if not p.get('thought')).strip()
+                if text:
+                    return text.replace('**', '')
+            logger.warning("Gemini %s returned no text: %s", model, str(res_data)[:500])
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode('utf-8', 'replace')[:500]
+            logger.error("Gemini %s error %s: %s", model, exc.code, detail)
+            if exc.code in (400, 401) and 'API_KEY' in detail:
+                break  # a bad key fails the same way on every model
+        except Exception as exc:
+            logger.error("Gemini %s call failed: %r", model, exc)
     return _offline_reply(user_message, phone, email)
