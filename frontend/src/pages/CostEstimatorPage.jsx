@@ -78,7 +78,7 @@ export default function CostEstimatorPage() {
 
       <div className="container-custom max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         {/* Input Parameters Box */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 transition-colors">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 transition-colors">
           <form onSubmit={handleCalculate} className="space-y-4 text-xs">
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
@@ -183,7 +183,7 @@ export default function CostEstimatorPage() {
         </div>
 
         {/* Dynamic Calculation Output */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
           {result ? (
             <div className="space-y-6">
               <div>
@@ -231,7 +231,7 @@ export default function CostEstimatorPage() {
             <div className="py-20 text-center text-slate-400 dark:text-slate-600">
               <Calculator className="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-700" />
               <h4 className="font-bold text-slate-700 dark:text-slate-300 mb-1">Awaiting Calculation</h4>
-              <p className="text-xs">Adjust your project area and grade on the left to review the projected investment.</p>
+              <p className="text-xs">Adjust your project area and grade to review the projected investment.</p>
             </div>
           )}
         </div>

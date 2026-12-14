@@ -116,7 +116,7 @@ export default function CareersPage() {
               </div>
             ))
           ) : (
-            <div className="p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
+            <div className="p-6 sm:p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
               <Briefcase className="w-8 h-8 text-amber-600 dark:text-amber-400 mx-auto mb-2" />
               <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200">No Active Positions Listed</h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -127,10 +127,10 @@ export default function CareersPage() {
         </div>
 
         {/* Candidate Application Form */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
           <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Submit Application</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
-            {selectedJob ? `Applying for: ${selectedJob.title}` : 'Select a position from the left to begin.'}
+            {selectedJob ? `Applying for: ${selectedJob.title}` : 'Select a position from the list to begin.'}
           </p>
 
           {success && (

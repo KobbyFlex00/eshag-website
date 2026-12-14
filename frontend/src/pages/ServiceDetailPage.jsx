@@ -15,8 +15,8 @@ export default function ServiceDetailPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <div className="py-24 text-center text-slate-500">Loading service specifications...</div>;
-  if (!service) return <div className="py-24 text-center text-slate-700">Service not found.</div>;
+  if (loading) return <div className="py-16 sm:py-24 text-center text-slate-500">Loading service specifications...</div>;
+  if (!service) return <div className="py-16 sm:py-24 text-center text-slate-700">Service not found.</div>;
 
   return (
     <div className="py-16 space-y-12">
@@ -32,13 +32,13 @@ export default function ServiceDetailPage() {
 
       <div className="container-custom grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-8">
-          <div className="bg-white rounded-2xl p-8 border border-slate-200">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200">
             <h3 className="text-xl font-bold text-slate-900 mb-4">Overview & Methodology</h3>
             <p className="text-slate-700 leading-relaxed whitespace-pre-line">{service.description}</p>
           </div>
 
           {service.features && service.features.length > 0 && (
-            <div className="bg-white rounded-2xl p-8 border border-slate-200">
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200">
               <h3 className="text-xl font-bold text-slate-900 mb-6">Service Deliverables & Standards</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {service.features.map((feat) => (
@@ -57,7 +57,7 @@ export default function ServiceDetailPage() {
 
         {/* Action Sidebar */}
         <div className="space-y-6">
-          <div className="bg-slate-900 text-white rounded-2xl p-8 border border-slate-800 shadow-lg">
+          <div className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-lg">
             <h3 className="text-lg font-bold mb-3">Request a Project Consultation</h3>
             <p className="text-sm text-slate-400 mb-6">
               Our site engineers and estimators are available to discuss site feasibility and scope.

@@ -63,7 +63,7 @@ export default function ProjectDetailPage() {
       {/* Narrative, Progress & Gallery */}
       <div className="container-custom grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-8">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 transition-colors">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 transition-colors">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Project Description</h3>
             <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line text-sm sm:text-base">
               {project.description || project.short_description}
@@ -72,7 +72,7 @@ export default function ProjectDetailPage() {
 
           {/* Construction Progress Log */}
           {project.updates && project.updates.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 transition-colors">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 transition-colors">
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Construction Progress Log</h3>
               <div className="space-y-6">
                 {project.updates.map((up) => (
@@ -99,7 +99,7 @@ export default function ProjectDetailPage() {
 
           {/* Dynamic Photo Gallery */}
           {project.images && project.images.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 transition-colors">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 transition-colors">
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Site Gallery</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {project.images.map((img) => (

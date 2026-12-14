@@ -42,7 +42,7 @@ export default function TestimonialsSection({ testimonials: initialTestimonials 
 
   if (loading) {
     return (
-      <section className="py-24 bg-slate-50 dark:bg-[#070C18] border-t border-slate-200 dark:border-slate-800/80 transition-colors">
+      <section className="py-16 sm:py-24 bg-slate-50 dark:bg-[#070C18] border-t border-slate-200 dark:border-slate-800/80 transition-colors">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <div className="w-10 h-10 border-4 border-orange-500/20 border-t-orange-500 rounded-full animate-spin mx-auto mb-4" />
           <p className="text-slate-500 dark:text-slate-400 text-sm">Loading client testimonials...</p>
@@ -80,13 +80,13 @@ export default function TestimonialsSection({ testimonials: initialTestimonials 
     .toUpperCase();
 
   return (
-    <section className="py-24 bg-slate-50 dark:bg-[#070C18] text-slate-900 dark:text-white relative border-t border-slate-200 dark:border-slate-800/80 overflow-hidden transition-colors duration-200">
+    <section className="py-16 sm:py-24 bg-slate-50 dark:bg-[#070C18] text-slate-900 dark:text-white relative border-t border-slate-200 dark:border-slate-800/80 overflow-hidden transition-colors duration-200">
       {/* Background Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-orange-500/5 blur-[120px] pointer-events-none rounded-full" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
           <span className="inline-block text-orange-500 font-semibold tracking-widest text-xs uppercase px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 mb-4">
             CLIENT SATISFACTION
           </span>
@@ -99,15 +99,15 @@ export default function TestimonialsSection({ testimonials: initialTestimonials 
         </div>
 
         {/* Highlighted Testimonial Feature Card */}
-        <div className="max-w-4xl mx-auto bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-orange-500/30 rounded-3xl p-8 sm:p-12 shadow-xl dark:shadow-2xl relative transition-all">
-          <Quote className="w-16 h-16 text-orange-500/15 absolute top-8 right-8 pointer-events-none" />
+        <div className="max-w-4xl mx-auto bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-orange-500/30 rounded-3xl p-6 sm:p-12 shadow-xl dark:shadow-2xl relative transition-all">
+          <Quote className="hidden sm:block w-16 h-16 text-orange-500/15 absolute top-8 right-8 pointer-events-none" />
 
           {/* Star Rating */}
-          <div className="flex items-center gap-1 mb-6">
+          <div className="flex flex-wrap items-center gap-1 mb-5 sm:mb-6">
             {[...Array(5)].map((_, i) => (
               <Star
                 key={i}
-                className={`w-5 h-5 ${
+                className={`w-4 h-4 sm:w-5 sm:h-5 ${
                   i < ratingValue ? 'text-amber-400 fill-amber-400' : 'text-slate-300 dark:text-slate-700'
                 }`}
               />
@@ -118,28 +118,28 @@ export default function TestimonialsSection({ testimonials: initialTestimonials 
           </div>
 
           {/* Quote */}
-          <p className="text-lg sm:text-xl text-slate-800 dark:text-slate-200 leading-relaxed italic mb-8 font-light">
+          <p className="text-base sm:text-xl text-slate-800 dark:text-slate-200 leading-relaxed italic mb-6 sm:mb-8 font-light">
             &ldquo;{quoteText}&rdquo;
           </p>
 
           {/* Author Details & Carousel Controls */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pt-6 border-t border-slate-100 dark:border-slate-800/80">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 min-w-0">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
                   alt={clientName}
-                  className="w-14 h-14 rounded-full object-cover border-2 border-orange-500"
+                  className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full object-cover border-2 border-orange-500"
                 />
               ) : (
-                <div className="w-14 h-14 rounded-full bg-orange-500/20 border-2 border-orange-500/40 text-orange-500 font-bold flex items-center justify-center text-lg">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full bg-orange-500/20 border-2 border-orange-500/40 text-orange-500 font-bold flex items-center justify-center text-lg">
                   {initials}
                 </div>
               )}
-              <div>
+              <div className="min-w-0">
                 <h4 className="font-bold text-slate-900 dark:text-white text-base sm:text-lg flex items-center gap-2">
                   {clientName}
-                  <CheckCircle2 className="w-4 h-4 text-orange-500" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-orange-500" />
                 </h4>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                   {clientTitle} {companyName ? `• ${companyName}` : ''}
@@ -174,7 +174,7 @@ export default function TestimonialsSection({ testimonials: initialTestimonials 
 
         {/* 3-Column Mini Grid */}
         {testimonials.length > 1 && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 max-w-6xl mx-auto">
+          <div className="hidden md:grid md:grid-cols-3 gap-6 mt-12 max-w-6xl mx-auto">
             {testimonials.slice(0, 3).map((item, idx) => (
               <button
                 key={item.id || idx}

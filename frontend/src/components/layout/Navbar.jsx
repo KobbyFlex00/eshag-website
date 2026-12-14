@@ -21,19 +21,19 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
-      <div className="container-custom flex items-center justify-between h-20">
+      <div className="container-custom flex items-center justify-between gap-3 h-16 sm:h-20">
         {/* Official Brand Logo */}
         <Link to="/" className="flex items-center gap-3 group">
           <img
             src="/eshag-logo.png"
             alt="ESHAG Building and Construction"
-            className="h-12 w-auto object-contain rounded-lg drop-shadow-sm group-hover:scale-105 transition duration-200"
+            className="h-10 sm:h-12 w-auto object-contain rounded-lg drop-shadow-sm group-hover:scale-105 transition duration-200"
             onError={(e) => {
               e.target.style.display = 'none';
             }}
           />
           <div>
-            <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white block leading-tight">
+            <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white block leading-tight">
               ESHAG
             </span>
             <span className="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 block">
@@ -59,12 +59,12 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Theme Toggle & Quote CTA */}
-        <div className="hidden sm:flex items-center gap-4">
+        {/* Theme Toggle, Quote CTA & Menu Button */}
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={toggleTheme}
-            className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+            className="p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
             aria-label="Toggle Light/Dark Theme"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -72,25 +72,17 @@ export default function Navbar() {
 
           <Link
             to="/request-quote"
-            className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-md transition"
+            className="hidden sm:inline-flex bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-md transition whitespace-nowrap"
           >
             Request a Quote
           </Link>
-        </div>
 
-        {/* Mobile Toggle Drawer Button */}
-        <div className="flex sm:hidden items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-400"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="p-2 text-slate-700 dark:text-slate-300"
+            className="lg:hidden p-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isOpen}
           >
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -98,21 +90,27 @@ export default function Navbar() {
       </div>
 
       {isOpen && (
-        <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-6 space-y-4">
+        <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-6 py-4 max-h-[calc(100vh-4rem)] overflow-y-auto">
+          <nav className="grid sm:grid-cols-2 gap-1 mb-4">
           {navLinks.map((link) => (
             <Link
               key={link.name}
               to={link.path}
               onClick={() => setIsOpen(false)}
-              className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+              className={`block px-3 py-3 rounded-xl text-sm font-semibold transition ${
+                location.pathname === link.path
+                  ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                  : 'text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+              }`}
             >
               {link.name}
             </Link>
           ))}
+          </nav>
           <Link
             to="/request-quote"
             onClick={() => setIsOpen(false)}
-            className="block text-center bg-amber-600 text-white py-3 rounded-xl text-xs font-semibold"
+            className="sm:hidden block text-center bg-amber-600 text-white py-3 rounded-xl text-sm font-semibold"
           >
             Request a Quote
           </Link>

@@ -88,12 +88,12 @@ export default function ServicesPage() {
       {/* Main Content */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-24">
+          <div className="flex flex-col items-center justify-center py-16 sm:py-24">
             <div className="w-12 h-12 border-4 border-orange-500/20 border-t-orange-500 rounded-full animate-spin mb-4" />
             <p className="text-slate-500 dark:text-slate-400 text-sm">Loading specialized services...</p>
           </div>
         ) : error ? (
-          <div className="text-center py-20 bg-white dark:bg-slate-900/60 rounded-2xl border border-red-500/30 p-8 shadow-sm">
+          <div className="text-center py-20 bg-white dark:bg-slate-900/60 rounded-2xl border border-red-500/30 p-6 sm:p-8 shadow-sm">
             <p className="text-red-500 font-medium mb-4">{error}</p>
             <button
               onClick={() => window.location.reload()}
@@ -103,7 +103,7 @@ export default function ServicesPage() {
             </button>
           </div>
         ) : services.length === 0 ? (
-          <div className="text-center py-24 bg-white dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 shadow-sm">
+          <div className="text-center py-16 sm:py-24 bg-white dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 shadow-sm">
             <Building2 className="w-12 h-12 text-slate-400 dark:text-slate-600 mx-auto mb-4" />
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No Services Published Yet</h3>
             <p className="text-slate-600 dark:text-slate-400 max-w-md mx-auto">
@@ -199,7 +199,7 @@ export default function ServicesPage() {
             </p>
             <div className="flex flex-wrap gap-4">
               <Link
-                to="/cost-estimator"
+                to="/estimator"
                 className="px-6 py-3.5 bg-slate-950 hover:bg-slate-900 text-white font-semibold text-sm rounded-xl shadow-lg transition-all"
               >
                 Launch Cost Estimator

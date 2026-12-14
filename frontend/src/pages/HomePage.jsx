@@ -112,7 +112,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#070C18] text-slate-900 dark:text-white transition-colors duration-200">
       {/* 1. HERO SECTION - Vibrant Architectural Backdrop */}
-      <section className="relative min-h-[92vh] flex items-center justify-center pt-24 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden bg-slate-900 dark:bg-[#070C18]">
+      <section className="relative min-h-[80vh] sm:min-h-[92vh] flex items-center justify-center pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden bg-slate-900 dark:bg-[#070C18]">
         {/* Architectural Image */}
         <div className="absolute inset-0 z-0">
           <img
@@ -126,30 +126,30 @@ export default function HomePage() {
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/70 border border-orange-500/40 text-orange-400 text-xs font-semibold uppercase tracking-widest mb-6 backdrop-blur-md shadow-lg">
-            <HardHat className="w-3.5 h-3.5 text-orange-500" />
+          <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-slate-950/70 border border-orange-500/40 text-orange-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wide sm:tracking-widest mb-5 sm:mb-6 max-w-full backdrop-blur-md shadow-lg">
+            <HardHat className="w-3.5 h-3.5 shrink-0 text-orange-500" />
             GHANA&apos;S PREMIER CIVIL &amp; BUILDING CONTRACTORS
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 leading-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
+          <h1 className="text-[2.1rem] sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-5 sm:mb-6 leading-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
             {renderHeadline(heroHeadline)}
           </h1>
 
-          <p className="max-w-3xl mx-auto text-base sm:text-xl text-slate-100 mb-10 leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+          <p className="max-w-3xl mx-auto text-base sm:text-xl text-slate-100 mb-8 sm:mb-10 leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
             {heroSubheadline}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto">
             <Link
               to={heroCtaUrl}
-              className="inline-flex items-center gap-2 px-8 py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-xl shadow-orange-500/30 hover:shadow-orange-500/50 transition-all text-sm sm:text-base"
+              className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-xl shadow-orange-500/30 hover:shadow-orange-500/50 transition-all text-sm sm:text-base"
             >
               {heroCtaText}
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/cost-estimator"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-slate-950/80 hover:bg-slate-900 text-white border border-slate-600/80 font-bold rounded-xl backdrop-blur-md shadow-xl transition-all text-sm sm:text-base"
+              to="/estimator"
+              className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 bg-slate-950/80 hover:bg-slate-900 text-white border border-slate-600/80 font-bold rounded-xl backdrop-blur-md shadow-xl transition-all text-sm sm:text-base"
             >
               <Calculator className="w-4 h-4 text-orange-400" />
               Cost Calculator
@@ -159,9 +159,9 @@ export default function HomePage() {
       </section>
 
       {/* 2. STATS COUNTER BAR */}
-      <section className="py-12 bg-white dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800/80 transition-colors">
+      <section className="py-8 sm:py-12 bg-white dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800/80 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 text-center">
             {stats.length > 0 ? (
               stats.map((stat, idx) => (
                 <div key={stat.id || idx} className="p-4">
@@ -207,8 +207,8 @@ export default function HomePage() {
       </section>
 
       {/* 3. CORE SERVICES SECTION */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-16">
+      <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
           <span className="inline-block text-orange-500 font-semibold tracking-widest text-xs uppercase px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 mb-4">
             OUR EXPERTISE
           </span>
@@ -271,9 +271,9 @@ export default function HomePage() {
 
       {/* 4. FEATURED PROJECTS PORTFOLIO */}
       {projects.length > 0 && (
-        <section className="py-24 bg-slate-100/70 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800/80 transition-colors">
+        <section className="py-16 sm:py-24 bg-slate-100/70 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800/80 transition-colors">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-16">
               <div>
                 <span className="inline-block text-orange-500 font-semibold tracking-widest text-xs uppercase px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 mb-4">
                   PROVEN PORTFOLIO
@@ -330,8 +330,8 @@ export default function HomePage() {
 
       {/* 6. FREQUENTLY ASKED QUESTIONS */}
       {faqs.length > 0 && (
-        <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto border-t border-slate-200 dark:border-slate-800/80 transition-colors">
-          <div className="text-center mb-16">
+        <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto border-t border-slate-200 dark:border-slate-800/80 transition-colors">
+          <div className="text-center mb-10 sm:mb-16">
             <span className="inline-block text-orange-500 font-semibold tracking-widest text-xs uppercase px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 mb-4">
               QUESTIONS &amp; CLARIFICATIONS
             </span>

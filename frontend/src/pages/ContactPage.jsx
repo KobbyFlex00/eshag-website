@@ -56,7 +56,7 @@ export default function ContactPage() {
       </div>
 
       <div className="container-custom max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 transition-colors">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 transition-colors">
           <h3 className="text-lg font-bold text-slate-900 dark:text-white">Office Information</h3>
           <div className="space-y-4 text-xs text-slate-600 dark:text-slate-400">
             <div className="flex items-start gap-3">
@@ -78,7 +78,7 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
           <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Send an Inquiry</h3>
 
           {success && (

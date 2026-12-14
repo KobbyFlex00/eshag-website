@@ -134,12 +134,12 @@ export default function BlogPage() {
       {/* Main Content */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-24">
+          <div className="flex flex-col items-center justify-center py-16 sm:py-24">
             <div className="w-12 h-12 border-4 border-orange-500/20 border-t-orange-500 rounded-full animate-spin mb-4" />
             <p className="text-slate-500 dark:text-slate-400 text-sm">Loading field articles...</p>
           </div>
         ) : error ? (
-          <div className="text-center py-20 bg-white dark:bg-slate-900/60 rounded-2xl border border-red-500/30 p-8 shadow-sm">
+          <div className="text-center py-20 bg-white dark:bg-slate-900/60 rounded-2xl border border-red-500/30 p-6 sm:p-8 shadow-sm">
             <p className="text-red-500 font-medium mb-4">{error}</p>
             <button
               onClick={() => window.location.reload()}

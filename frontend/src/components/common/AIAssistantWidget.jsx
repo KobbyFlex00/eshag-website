@@ -47,17 +47,17 @@ export default function AIAssistantWidget() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
       {!isOpen ? (
         <button
           onClick={() => setIsOpen(true)}
-          className="w-14 h-14 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white flex items-center justify-center shadow-xl hover:scale-105 transition active:scale-95"
+          className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white flex items-center justify-center shadow-xl hover:scale-105 transition active:scale-95"
           aria-label="Open AI Construction Assistant"
         >
-          <HardHat className="w-7 h-7" />
+          <HardHat className="w-6 h-6 sm:w-7 sm:h-7" />
         </button>
       ) : (
-        <div className="w-[360px] sm:w-[400px] h-[540px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden transition-colors">
+        <div className="w-[calc(100vw-2rem)] max-w-[400px] h-[min(540px,calc(100dvh-6rem))] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden transition-colors">
           {/* Top Bar */}
           <div className="bg-slate-900 dark:bg-slate-950 p-4 flex items-center justify-between text-white border-b border-slate-800">
             <div className="flex items-center gap-3">
@@ -122,7 +122,7 @@ export default function AIAssistantWidget() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about project costs, site foundations..."
-              className="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+              className="flex-1 min-w-0 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-base sm:text-xs px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
             />
             <button
               type="submit"
