@@ -163,6 +163,10 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
     ],
+    'DEFAULT_THROTTLE_RATES': {
+        # Website chatbot: protects the Gemini free-tier quota from abuse.
+        'assistant_chat': '15/minute',
+    },
 }
 
 # CORS configuration

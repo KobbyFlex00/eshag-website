@@ -2,6 +2,16 @@ import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, HardHat, Bot, User } from 'lucide-react';
 import { assistantService } from '../../services/api';
 
+// One id per browser tab, so the chat log in the admin groups a visitor's messages.
+function getSessionId() {
+  let id = sessionStorage.getItem('eshag_chat_session');
+  if (!id) {
+    id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}${Math.random().toString(16).slice(2)}`;
+    sessionStorage.setItem('eshag_chat_session', id);
+  }
+  return id;
+}
+
 export default function AIAssistantWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
@@ -25,20 +35,27 @@ export default function AIAssistantWidget() {
     if (!input.trim() || loading) return;
 
     const userMsg = input.trim();
+    const history = messages.slice(1).slice(-12).map((m) => ({
+      role: m.sender === 'user' ? 'user' : 'assistant',
+      text: m.text,
+    }));
     setMessages((prev) => [...prev, { sender: 'user', text: userMsg }]);
     setInput('');
     setLoading(true);
 
     try {
-      const res = await assistantService.chat({ message: userMsg });
-      const botReply = res.data?.reply || res.data?.message || "Thank you for reaching out. Please contact our main desk at 059 953 5884.";
+      const res = await assistantService.chat({ message: userMsg, session_id: getSessionId(), history });
+      const botReply = res.data?.reply || res.data?.response || "Thank you for reaching out. Please contact our main desk at 059 953 5884.";
       setMessages((prev) => [...prev, { sender: 'bot', text: botReply }]);
-    } catch {
+    } catch (err) {
+      const tooMany = err?.response?.status === 429;
       setMessages((prev) => [
         ...prev,
         {
           sender: 'bot',
-          text: "Thank you for contacting ESHAG Building and Construction. Our project engineers are currently offline. Please call us directly at 059 953 5884 or submit an inquiry via our Contact page."
+          text: tooMany
+            ? "You're sending messages a little fast. Please wait a minute and try again."
+            : "Thank you for contacting ESHAG Building and Construction. Our project engineers are currently offline. Please call us directly at 059 953 5884 or submit an inquiry via our Contact page."
         }
       ]);
     } finally {
@@ -89,7 +106,7 @@ export default function AIAssistantWidget() {
                 className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl p-3.5 text-xs leading-relaxed ${
+                  className={`max-w-[85%] rounded-2xl p-3.5 text-sm sm:text-xs leading-relaxed whitespace-pre-line break-words ${
                     m.sender === 'user'
                       ? 'bg-amber-600 text-white rounded-br-none shadow-sm'
                       : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-none border border-slate-200 dark:border-slate-700 shadow-sm'

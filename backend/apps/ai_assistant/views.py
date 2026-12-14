@@ -1,6 +1,8 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
+import uuid
 from rest_framework import status, permissions
+from rest_framework.throttling import ScopedRateThrottle
 from apps.leads.models import Lead
 from .models import EstimatorSubmission, ChatMessage
 from .serializers import CalculateEstimateInputSerializer, ChatQuerySerializer
@@ -91,12 +93,15 @@ class AIAssistantChatView(APIView):
     Public conversational endpoint powered by Gemini AI with construction domain grounding.
     """
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'assistant_chat'
 
     def post(self, request):
         serializer = ChatQuerySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        session_id = serializer.validated_data['session_id']
+        session_id = serializer.validated_data.get('session_id') or uuid.uuid4().hex
         user_message = serializer.validated_data['message']
+        history = serializer.validated_data.get('history') or []
 
         # Log user query
         ChatMessage.objects.create(
@@ -105,7 +110,7 @@ class AIAssistantChatView(APIView):
             content=user_message
         )
 
-        reply_text = query_construction_ai(user_message=user_message)
+        reply_text = query_construction_ai(user_message=user_message, conversation_history=history)
 
         # Log assistant response
         ChatMessage.objects.create(
@@ -116,5 +121,6 @@ class AIAssistantChatView(APIView):
 
         return Response({
             "session_id": session_id,
+            "reply": reply_text,
             "response": reply_text
         }, status=status.HTTP_200_OK)

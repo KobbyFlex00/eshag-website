@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import EstimatorSubmission, ChatMessage
+from django.core.cache import cache
+from .models import EstimatorSubmission, ChatMessage, KnowledgeEntry
+from .knowledge import CACHE_KEY
 
 
 @admin.register(EstimatorSubmission)
@@ -28,3 +30,19 @@ class ChatMessageAdmin(admin.ModelAdmin):
     def content_preview(self, obj):
         return obj.content[:80] + "..." if len(obj.content) > 80 else obj.content
     content_preview.short_description = "Message"
+
+
+@admin.register(KnowledgeEntry)
+class KnowledgeEntryAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'is_active', 'display_order', 'updated_at')
+    list_filter = ('category', 'is_active')
+    list_editable = ('is_active', 'display_order')
+    search_fields = ('title', 'content')
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        cache.delete(CACHE_KEY)
+
+    def delete_model(self, request, obj):
+        super().delete_model(request, obj)
+        cache.delete(CACHE_KEY)

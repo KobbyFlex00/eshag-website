@@ -22,6 +22,12 @@ class EstimatorSubmissionSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class ChatTurnSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=['user', 'assistant'])
+    text = serializers.CharField(max_length=4000, allow_blank=True)
+
+
 class ChatQuerySerializer(serializers.Serializer):
-    session_id = serializers.CharField(max_length=100)
+    session_id = serializers.CharField(max_length=100, required=False, allow_blank=True)
     message = serializers.CharField(max_length=2000)
+    history = ChatTurnSerializer(many=True, required=False)

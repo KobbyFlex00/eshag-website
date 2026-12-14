@@ -22,6 +22,7 @@ The frontend calls `/api/v1/...` on its own domain. `frontend/vercel.json` proxi
 - `SECRET_KEY`, `DEBUG=False`
 - `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (the last two are needed for uploads)
+- `GEMINI_API_KEY` (website chatbot; free key from https://aistudio.google.com/api-keys). Optional `GEMINI_MODEL`, default `gemini-flash-latest`. Without a key the chatbot answers from the FAQs and knowledge base only.
 
 ## Database changes (new Django migrations)
 

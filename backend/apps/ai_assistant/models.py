@@ -62,3 +62,33 @@ class ChatMessage(TimeStampedModel):
 
     def __str__(self):
         return f"[{self.session_id[:8]}] {self.sender}: {self.content[:40]}"
+
+class KnowledgeEntry(TimeStampedModel):
+    """
+    Extra facts the website chatbot should know that are not already on the site:
+    pricing guidance, payment terms, process steps, policies, materials advice, etc.
+    Everything else (services, FAQs, projects, blog posts, contact details) is read
+    from the rest of the database automatically.
+    """
+    class Category(models.TextChoices):
+        COMPANY = 'company', 'About the Company'
+        PRICING = 'pricing', 'Pricing & Payments'
+        PROCESS = 'process', 'Our Process & Timelines'
+        MATERIALS = 'materials', 'Materials & Construction Advice'
+        POLICY = 'policy', 'Policies, Warranty & Permits'
+        GENERAL = 'general', 'General'
+
+    title = models.CharField(max_length=200, help_text="A short topic name, e.g. 'Payment schedule'")
+    category = models.CharField(max_length=30, choices=Category.choices, default=Category.GENERAL, db_index=True)
+    content = models.TextField(help_text="Write the facts in plain sentences. The assistant uses this text to answer visitors.")
+    is_active = models.BooleanField(default=True, db_index=True, help_text="Untick to hide this entry from the assistant.")
+    display_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        app_label = 'ai_assistant'
+        ordering = ['category', 'display_order', 'title']
+        verbose_name = "Assistant knowledge entry"
+        verbose_name_plural = "Assistant knowledge base"
+
+    def __str__(self):
+        return f"{self.get_category_display()}: {self.title}"

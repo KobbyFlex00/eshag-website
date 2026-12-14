@@ -1,4 +1,6 @@
 import os
+import re
+import logging
 import json
 import urllib.request
 import urllib.error
@@ -58,76 +60,127 @@ def calculate_construction_estimate(project_category, floor_area_sqm, floors, fi
     }
 
 
-def query_construction_ai(user_message, conversation_history=None):
-    """
-    Queries Google Gemini API with technical construction context.
-    Falls back gracefully to guided domain responses if API key is not configured.
-    """
-    api_key = os.environ.get('GEMINI_API_KEY', '').strip()
-    company = CompanySettings.objects.first()
-    
-    phone = company.primary_phone if company else "059 953 5884"
-    email = company.email if company else "info@eshag.construction"
+ESTIMATOR_RATES_TEXT = (
+    "The website's cost estimator (/estimator) gives an indicative range in Ghana cedis (GHS), not a quote. "
+    "Base rates per square metre: residential GHS 3,800; commercial GHS 4,500; renovation GHS 2,200; "
+    "project management GHS 800. Finish multipliers: standard x1.0, premium x1.35, luxury x1.80. "
+    "Each floor above the first adds 12%. The range shown is the result minus/plus 12%, split roughly "
+    "55% materials, 30% labour, 15% management. Real prices depend on drawings, soil tests, site access "
+    "and final material choices, so a site visit and Bill of Quantities are needed for a firm quote."
+)
 
-    system_instruction = (
-        "You are the official AI Technical Assistant for 'ESHAG Building and Construction', "
-        "a premier construction and civil engineering firm operating in Ghana. "
-        "Your role is to answer questions about residential construction, commercial facilities, "
-        "renovations, remodeling, project timelines, materials, and permitting feasibility. "
-        "Always maintain a professional, knowledgeable, and helpful tone. "
-        "Provide constructive engineering insight. "
-        f"For custom quotations or site inspections, invite the client to submit a quote request on the website "
-        f"or contact the engineering office directly via phone at {phone} or email at {email}."
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+MAX_HISTORY_TURNS = 12
+
+logger = logging.getLogger(__name__)
+
+
+def _system_instruction(phone, email):
+    from .knowledge import get_knowledge_text
+
+    return (
+        "You are the website assistant for ESHAG Building and Construction, a building and civil "
+        "engineering contractor in Ghana. You chat with visitors on eshag.construction.\n\n"
+        "How to answer:\n"
+        "1. For anything about ESHAG (services, projects, prices, contacts, jobs, process, the website), use ONLY "
+        "the facts in the COMPANY INFORMATION below. Never invent projects, clients, prices, staff, "
+        "certifications, guarantees or timelines. If the information is not there, say you don't have that "
+        f"detail and give the phone number ({phone}) or email ({email}), or suggest the Request a Quote page.\n"
+        "2. For general construction questions (materials, foundations, roofing, costs, permits, building in "
+        "Ghana, maintenance, design ideas), answer helpfully from your general engineering knowledge, with "
+        "practical advice suited to Ghana's climate and building practice. Mention when something depends on "
+        "site conditions or needs an engineer, architect or the local assembly's building permit.\n"
+        "3. Prices: you may explain the cost estimator figures, always as rough guidance in GHS. Never give a "
+        "binding quote.\n"
+        "4. Point people to the relevant page using its path (for example /estimator or /request-quote) when it helps.\n"
+        "5. Politely decline topics unrelated to construction, property or ESHAG.\n"
+        "6. Style: friendly and professional, short paragraphs, plain text with no markdown symbols such as "
+        "** or #. Use simple '- ' bullet lines for lists. Keep answers under about 180 words unless the visitor "
+        "asks for detail. Reply in the visitor's language.\n\n"
+        "=== COMPANY INFORMATION ===\n"
+        + get_knowledge_text()
     )
 
+
+def _offline_reply(user_message, phone, email):
+    """Best-effort answer from the FAQs and knowledge base when the AI service is unavailable."""
+    from apps.core.models import FAQ
+    from .models import KnowledgeEntry
+
+    words = {w for w in re.findall(r"[a-z]{4,}", user_message.lower())}
+    best, best_score = None, 0
+    candidates = [(f.question + ' ' + f.answer, f.answer) for f in FAQ.objects.filter(is_active=True)]
+    candidates += [(e.title + ' ' + e.content, e.content) for e in KnowledgeEntry.objects.filter(is_active=True)]
+    for haystack, answer in candidates:
+        score = len(words & set(re.findall(r"[a-z]{4,}", haystack.lower())))
+        if score > best_score:
+            best, best_score = answer, score
+    if best and best_score >= 2:
+        return f"{best.strip()}\n\nFor anything else, call {phone} or email {email}."
+    return (
+        "Thank you for contacting ESHAG Building and Construction. We handle residential builds, commercial "
+        "developments, renovations and project management across Ghana. "
+        f"For details or a quote, call {phone}, email {email}, or use the Request a Quote page."
+    )
+
+
+def query_construction_ai(user_message, conversation_history=None):
+    """
+    Answers a visitor's message with Google Gemini, grounded on the company's own data.
+    conversation_history: list of {"role": "user"|"assistant", "text": str}, oldest first.
+    Falls back to an FAQ lookup when no API key is configured or the API call fails.
+    """
+    api_key = os.environ.get('GEMINI_API_KEY', '').strip()
+    model = os.environ.get('GEMINI_MODEL', '').strip() or 'gemini-flash-latest'
+    company = CompanySettings.objects.first()
+    phone = company.primary_phone if company else "059 953 5884"
+    email = company.email if company and company.email else "info@eshag.construction"
+
     if not api_key:
-        return (
-            "Thank you for contacting ESHAG Building and Construction. "
-            "Our team handles full residential builds, commercial developments, structural renovations, "
-            "and turnkey civil projects across Ghana. "
-            f"For project estimation or engineering consultations, please reach out directly at {phone} "
-            f"or submit your drawings via our 'Request a Quote' page."
-        )
+        return _offline_reply(user_message, phone, email)
+
+    contents = []
+    for turn in (conversation_history or [])[-MAX_HISTORY_TURNS:]:
+        text = str(turn.get('text', '')).strip()[:2000]
+        if not text:
+            continue
+        role = 'model' if turn.get('role') == 'assistant' else 'user'
+        if contents and contents[-1]['role'] == role:
+            contents[-1]['parts'][0]['text'] += "\n" + text
+        else:
+            contents.append({"role": role, "parts": [{"text": text}]})
+    # Gemini expects the conversation to start with the user.
+    while contents and contents[0]['role'] != 'user':
+        contents.pop(0)
+    if contents and contents[-1]['role'] == 'user':
+        contents[-1]['parts'][0]['text'] += "\n" + user_message
+    else:
+        contents.append({"role": "user", "parts": [{"text": user_message}]})
+
+    payload = {
+        "systemInstruction": {"parts": [{"text": _system_instruction(phone, email)}]},
+        "contents": contents,
+        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 1024},
+    }
 
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
-        
-        prompt_text = f"{system_instruction}\n\nClient: {user_message}\nESHAG Assistant:"
-        payload = {
-            "contents": [
-                {
-                    "parts": [
-                        {"text": prompt_text}
-                    ]
-                }
-            ],
-            "generationConfig": {
-                "temperature": 0.4,
-                "maxOutputTokens": 500,
-            }
-        }
-
         req = urllib.request.Request(
-            url,
+            GEMINI_URL.format(model=model),
             data=json.dumps(payload).encode('utf-8'),
-            headers={'Content-Type': 'application/json'},
-            method='POST'
+            headers={'Content-Type': 'application/json', 'x-goog-api-key': api_key},
+            method='POST',
         )
-
-        with urllib.request.urlopen(req, timeout=10) as response:
+        with urllib.request.urlopen(req, timeout=25) as response:
             res_data = json.loads(response.read().decode('utf-8'))
-            candidates = res_data.get('candidates', [])
-            if candidates:
-                parts = candidates[0].get('content', {}).get('parts', [])
-                if parts:
-                    return parts[0].get('text', '').strip()
-
-        return (
-            "We have noted your construction query. Please submit your project details via our "
-            "Quotation page or contact our engineering desk directly."
-        )
+        candidates = res_data.get('candidates', [])
+        if candidates:
+            parts = candidates[0].get('content', {}).get('parts', [])
+            text = "".join(p.get('text', '') for p in parts if not p.get('thought')).strip()
+            if text:
+                return text.replace('**', '')
+        logger.warning("Gemini returned no text: %s", str(res_data)[:500])
+    except urllib.error.HTTPError as exc:
+        logger.error("Gemini API error %s: %s", exc.code, exc.read().decode('utf-8', 'replace')[:500])
     except Exception:
-        return (
-            "Thank you for reaching out to ESHAG Building and Construction. "
-            f"Our engineers specialize in residential and commercial developments. You can connect with our team directly at {phone}."
-        )
+        logger.exception("Gemini API call failed")
+    return _offline_reply(user_message, phone, email)
