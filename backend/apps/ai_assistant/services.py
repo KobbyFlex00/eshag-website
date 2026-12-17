@@ -73,7 +73,7 @@ ESTIMATOR_RATES_TEXT = (
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 MAX_HISTORY_TURNS = 12
 # Tried in order: a busy (503), rate-limited (429) or unavailable model falls through to the next.
-DEFAULT_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-flash-latest']
+DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-flash-latest']
 PER_MODEL_TIMEOUT_SECONDS = 20
 TOTAL_BUDGET_SECONDS = 45
 
